@@ -76,8 +76,8 @@ churners = int(df.Churn_flag.sum())
 rate = churners / n
 monthly_lost = df.loc[df.Churn_flag == 1, "MonthlyCharges"].sum()
 kpi = pd.DataFrame({"Metric": ["Customers", "Churned customers", "Churn rate", "Monthly revenue lost to churn", "Annualised revenue lost", "Avg monthly charge: churned", "Avg monthly charge: retained"],
-                    "Value": [f"{n:,}", f"{churners:,}", f"{rate:.1%}", f"${monthly_lost:,.0f}", f"${monthly_lost*12:,.0f}",
-                              f"${df.loc[df.Churn_flag==1,'MonthlyCharges'].mean():.2f}", f"${df.loc[df.Churn_flag==0,'MonthlyCharges'].mean():.2f}"]})
+                    "Value": [f"{n:,}", f"{churners:,}", f"{rate:.1%}", f"₹{monthly_lost:,.0f}", f"₹{monthly_lost*12:,.0f}",
+                              f"₹{df.loc[df.Churn_flag==1,'MonthlyCharges'].mean():.2f}", f"₹{df.loc[df.Churn_flag==0,'MonthlyCharges'].mean():.2f}"]})
 kpi
 ''')
 
@@ -144,7 +144,7 @@ def make_X(d):
     cats = pd.DataFrame({c: pd.Categorical(d[c].astype(str), categories=LEVELS[c]) for c in CAT}, index=d.index)
     X = pd.get_dummies(cats, drop_first=True).astype(float)
     X["tenure_years"] = d.tenure / 12          # odds ratio = effect of +1 year of tenure
-    X["monthly_per_10usd"] = d.MonthlyCharges / 10   # odds ratio = effect of +$10 per month
+    X["monthly_per_10usd"] = d.MonthlyCharges / 10   # odds ratio = effect of +₹10 per month
     return X
 
 X = make_X(df); X_COLS = X.columns; y = df.Churn_flag
@@ -246,8 +246,8 @@ fib = ((df.InternetService == "Fiber optic") & (df.TechSupport == "No") & (df.On
 echeck = (df.PaymentMethod == "Electronic check").values
 res = pd.DataFrame([
     scenario("1. Move month-to-month customers to a 1-year contract", m2m, {"Contract": "One year"}, 0.20, 0.10 * monthly * 12, "10% discount for 12 months"),
-    scenario("2. Free tech support + security for fibre customers without them", fib, {"TechSupport": "Yes", "OnlineSecurity": "Yes"}, 0.50, 60.0, "6 months free ($10/month foregone)"),
-    scenario("3. Move electronic-check payers to automatic bank transfer", echeck, {"PaymentMethod": "Bank transfer (automatic)"}, 0.30, 5.0, "$5 one-time credit")])
+    scenario("2. Free tech support + security for fibre customers without them", fib, {"TechSupport": "Yes", "OnlineSecurity": "Yes"}, 0.50, 60.0, "6 months free (₹10/month foregone)"),
+    scenario("3. Move electronic-check payers to automatic bank transfer", echeck, {"PaymentMethod": "Bank transfer (automatic)"}, 0.30, 5.0, "₹5 one-time credit")])
 total = res.select_dtypes("number").sum(); total["Action"] = "Total (overlapping customers, so treat as approximate)"
 res_t = pd.concat([res, pd.DataFrame([total])], ignore_index=True).fillna("")
 res_t["ROI (conservative)"] = [f"{a / b:.1f}x" if b else "" for a, b in zip(res_t["Net impact (conservative)"].astype(float), res_t["Programme cost"].astype(float))]
@@ -258,7 +258,7 @@ fig, ax = plt.subplots(figsize=(9, 3.4))
 r3 = res.iloc[::-1]
 short = {"1": "Annual-contract offer", "2": "Tech support + security bundle", "3": "Autopay migration"}
 ax.barh([short[a[0]] for a in r3.Action], r3["Net impact (conservative)"], color=NAVY)
-for i, v in enumerate(r3["Net impact (conservative)"]): ax.text(v, i, f"  ${v:,.0f}", va="center")
+for i, v in enumerate(r3["Net impact (conservative)"]): ax.text(v, i, f"  ₹{v:,.0f}", va="center")
 ax.set_title("Estimated annual net impact per action (conservative case)"); ax.set_xlim(0, r3["Net impact (conservative)"].max() * 1.25)
 plt.savefig(f"{IMG}/scenario_impact.png", bbox_inches="tight", dpi=150); plt.show()
 ''')
@@ -284,20 +284,20 @@ net = df[df.InternetService != "No"]
 def rn(col, val): return net.loc[net[col] == val, "Churn_flag"].mean()
 t0 = res_t.iloc[-1]
 display(Markdown(f"""
-1. **Overall:** {rate:.1%} of customers churned ({churners:,} of {n:,}), costing about **${monthly_lost*12:,.0f} a year** in recurring revenue.
+1. **Overall:** {rate:.1%} of customers churned ({churners:,} of {n:,}), costing about **₹{monthly_lost*12:,.0f} a year** in recurring revenue.
 2. **Contract is the strongest lever:** month-to-month customers churn at {r('Contract','Month-to-month'):.1%} versus {r('Contract','One year'):.1%} (one year) and {r('Contract','Two year'):.1%} (two year).
 3. **Early life is the danger zone:** customers in their first 6 months churn at {df.loc[df.tenure_bucket=='0-6 mo','Churn_flag'].mean():.1%}, against {df.loc[df.tenure_bucket=='49-72 mo','Churn_flag'].mean():.1%} for customers with 4+ years.
 4. **Service and billing signals:** fibre customers churn at {r('InternetService','Fiber optic'):.1%} (DSL {r('InternetService','DSL'):.1%}); internet customers without tech support at {rn('TechSupport','No'):.1%} (with it {rn('TechSupport','Yes'):.1%}); electronic-check payers at {r('PaymentMethod','Electronic check'):.1%} (automatic bank transfer {r('PaymentMethod','Bank transfer (automatic)'):.1%}).
 5. **The high-risk combination** (month-to-month + fibre + no tech support + electronic check) is {hr.mean():.1%} of customers but churns at {df[hr].Churn_flag.mean():.1%} and holds {df[hr].Churn_flag.sum()/churners:.1%} of all churners.
 6. **Targeting works:** the model (test ROC-AUC {rows[0]['Test ROC-AUC']}) puts {capture[0.2]:.0%} of churners in the top 20% of scored customers, so a campaign can reach most at-risk customers at a fraction of the cost.
-7. **Estimated impact of the three retention actions:** about **${t0['Net impact (conservative)']:,.0f} net per year in the conservative case** (${t0['Net impact (model)']:,.0f} at the model's full estimate) on ${t0['Programme cost']:,.0f} of programme cost.
+7. **Estimated impact of the three retention actions:** about **₹{t0['Net impact (conservative)']:,.0f} net per year in the conservative case** (₹{t0['Net impact (model)']:,.0f} at the model's full estimate) on ₹{t0['Programme cost']:,.0f} of programme cost.
 """))
 ''')
 
 md('''
 ## 8. Recommendations and next steps
 
-1. **Autopay migration has the best return.** A $5 credit to move electronic-check payers to automatic payment is cheap and returns about 7x its cost even in the conservative case.
+1. **Autopay migration has the best return.** A ₹5 credit to move electronic-check payers to automatic payment is cheap and returns about 7x its cost even in the conservative case.
 2. **An annual-contract offer has the largest absolute impact** (month-to-month is the highest-risk group), but a 10% discount to every acceptor is costly: it is only modestly positive in the conservative case. Test smaller discounts (for example 5%) and aim the offer at the High-risk tier.
 3. **The tech support and security bundle is marginal as designed.** It pays back at the model's full estimate but only just in the conservative case because six free months is expensive. Test a shorter trial (about 3 months) for High-risk fibre customers.
 4. **Early-life onboarding:** add a check-in and support touch in months 1 to 6, when churn is highest.

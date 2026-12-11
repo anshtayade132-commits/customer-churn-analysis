@@ -4,7 +4,7 @@
 
 ## Summary
 
-A telecom company loses 26.5% of its customers (1,867 of 7,043), about **$1.75M a year** in recurring revenue.
+A telecom company loses 26.5% of its customers (1,867 of 7,043), about **₹1.75M a year** in recurring revenue.
 This analysis finds who churns, why, whom to contact first, and what retention actions are worth.
 
 - **Who churns:** month-to-month customers churn at 48.3% (one-year 12.3%, two-year 4.4%). Customers in their first 6 months churn at 55.1% versus 8.2% after 4+ years.
@@ -15,10 +15,10 @@ This analysis finds who churns, why, whom to contact first, and what retention a
 
 | Action | Programme cost | Net impact (model) | Net impact (conservative) | ROI (conservative) |
 |---|---|---|---|---|
-| Autopay migration ($5 credit, 30% uptake) | $3,120 | $49,045 | $22,962 | 7.4x |
-| Annual-contract offer (10% discount, 20% uptake) | $52,249 | $95,126 | $21,438 | 0.4x |
-| Free tech support + security for 6 months (50% uptake) | $58,650 | $72,019 | $6,685 | 0.1x |
-| **Total (overlapping customers, approximate)** | **$114,019** | **$216,190** | **$51,085** | **0.4x** |
+| Autopay migration (₹5 credit, 30% uptake) | ₹3,120 | ₹49,045 | ₹22,962 | 7.4x |
+| Annual-contract offer (10% discount, 20% uptake) | ₹52,249 | ₹95,126 | ₹21,438 | 0.4x |
+| Free tech support + security for 6 months (50% uptake) | ₹58,650 | ₹72,019 | ₹6,685 | 0.1x |
+| **Total (overlapping customers, approximate)** | **₹114,019** | **₹216,190** | **₹51,085** | **0.4x** |
 
 Autopay migration has the best return. The annual-contract offer has the largest absolute impact but should be tested with smaller discounts and targeted at the High-risk tier; the tech support bundle is marginal as designed.
 
