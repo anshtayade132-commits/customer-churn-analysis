@@ -1,0 +1,5 @@
+Action,Offer,Eligible customers,Assumed uptake,Churners prevented (model),Churners prevented (conservative),Revenue retained (conservative),Programme cost,Net impact (model),Net impact (conservative),ROI (conservative)
+1. Move month-to-month customers to a 1-year contract,10% discount for 12 months,3229.0,20%,168.0,84.0,73688.0,52249.0,95126.0,21438.0,0.4x
+2. Free tech support + security for fibre customers without them,6 months free ($10/month foregone),1955.0,50%,117.0,58.0,65335.0,58650.0,72019.0,6685.0,0.1x
+3. Move electronic-check payers to automatic bank transfer,$5 one-time credit,2080.0,30%,61.0,31.0,26082.0,3120.0,49045.0,22962.0,7.4x
+"Total (overlapping customers, so treat as approximate)",,7264.0,,346.0,173.0,165105.0,114019.0,216190.0,51085.0,0.4x
